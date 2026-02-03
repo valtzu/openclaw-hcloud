@@ -1,0 +1,39 @@
+services:
+  app:
+    shm_size: '1gb'
+    build:
+      context: .
+      dockerfile: Containerfile
+      additional_contexts:
+        openclaw: https://github.com/openclaw/openclaw.git
+    configs:
+      - source: openclaw_config
+        target: /root/.openclaw/config.json5
+    environment:
+      - OPENCLAW_GATEWAY_TOKEN
+      - OPENAI_API_KEY
+      - CLAWDBOT_CONFIG_PATH=/root/.openclaw/config.json5
+    volumes:
+      - openclaw_config:/root/.openclaw
+      - openclaw_workspace:/root/.openclaw/workspace
+    command: ["openclaw", "gateway", "--port", "18789", "--bind", "lan"]
+    ports:
+      - "127.0.0.1:18789:18789"
+volumes:
+  openclaw_config:
+  openclaw_workspace:
+configs:
+  openclaw_config:
+    content: |
+      {
+        browser: {
+          defaultProfile: "openclaw",
+        },
+        "agents": { "defaults": { "model": { "primary": "openai/gpt-5.2" } } },
+        "gateway": {
+          "mode": "local",
+          "controlUi": {
+            "allowInsecureAuth": true // Just means that it doesn't require https:// – we run via SSH tunnel so this is irrelevant
+          },
+        },
+      }

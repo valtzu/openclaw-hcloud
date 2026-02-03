@@ -1,0 +1,6 @@
+[*]
+indent_style = tab
+tab_width = 2
+
+[{*.tf,*.yml,*.yaml,*.tfvars}]
+indent_style = space

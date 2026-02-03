@@ -1,0 +1,18 @@
+#cloud-config
+write_files:
+  - path: /etc/netplan/99-floating-ip.yaml # not applied on first boot :////
+    permissions: '0400'
+    content: |
+      network:
+        version: 2
+        ethernets:
+          eth0:
+            dhcp4: true
+            addresses:
+              - ${floating_ip}/32
+runcmd:
+  - netplan apply
+packages:
+	- dbus-x11
+	- xauth
+	- xvfb
